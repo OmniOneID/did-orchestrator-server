@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -536,10 +537,10 @@ public class OrchestratorServiceImpl implements OrchestratorService{
         log.info("requestShutdownLedgerService");
         OrchestratorResponseDto response = new OrchestratorResponseDto();
         String port = String.valueOf(blockChainProperties.getLedgerService().getPort());
-        response.setStatus("Unknown error");
         try {
-            response.setStatus(stopServer(port));
+            response.setStatus(stopLedgerServiceProcess(port));
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new OpenDidException(ErrorCode.UNKNOWN_SERVER_ERROR);
         }
         return response;
@@ -1333,6 +1334,56 @@ public class OrchestratorServiceImpl implements OrchestratorService{
         log.error("Server on port " + port + " failed to start.");
         return "DOWN";
     }
+
+    private String stopLedgerServiceProcess(String port) throws InterruptedException {
+        String jarPath = Path.of(System.getProperty("user.dir") + blockChainProperties.getLedgerService().getJarPath(),
+                "LSS", blockChainProperties.getLedgerService().getFile()).toAbsolutePath().normalize().toString();
+        List<ProcessHandle> processes;
+        try (Stream<ProcessHandle> allProcesses = ProcessHandle.allProcesses()) {
+            processes = allProcesses
+                    .filter(process -> process.isAlive()
+                            && isLedgerServiceCommand(process.info().arguments().orElse(new String[0]), jarPath, port))
+                    .toList();
+        }
+
+        if (processes.isEmpty()) {
+            log.error("No managed Ledger Service process found for JAR {} on port {}", jarPath, port);
+            return isServerRunning(port) ? "UP" : "DOWN";
+        }
+
+        for (ProcessHandle process : processes) {
+            if (!process.destroy()) {
+                log.error("Could not request shutdown of Ledger Service process {}", process.pid());
+            }
+        }
+
+        int retries = 10;
+        while (retries-- > 0) {
+            Thread.sleep(1000);
+            if (processes.stream().noneMatch(ProcessHandle::isAlive) && !isServerRunning(port)) {
+                log.info("Ledger Service on port {} has stopped", port);
+                return "DOWN";
+            }
+        }
+        log.error("Ledger Service on port {} did not stop", port);
+        return "UP";
+    }
+
+    static boolean isLedgerServiceCommand(String[] arguments, String jarPath, String port) {
+        boolean matchesJar = false;
+        boolean matchesPort = false;
+        for (int i = 0; i < arguments.length; i++) {
+            if ("-jar".equals(arguments[i]) && i + 1 < arguments.length
+                    && jarPath.equals(arguments[i + 1])) {
+                matchesJar = true;
+            }
+            if (("--server.port=" + port).equals(arguments[i])) {
+                matchesPort = true;
+            }
+        }
+        return matchesJar && matchesPort;
+    }
+
     private boolean isServerRunning(String port) {
         HttpURLConnection connection = null;
         try {

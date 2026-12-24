@@ -8,7 +8,7 @@
 OpenDID Orchestrator를 설치 및 구동하기 위해서는 아래 요구사항이 충족되어야 합니다.
 - **MacOS or Linux**
 - **Java 21**
-- **Gradle 7.0 이상**
+- **프로젝트에 포함된 Gradle Wrapper**
 - **Node.js 22.12.0**
 - **Git 설치**
 - **Bash 지원**
@@ -29,14 +29,18 @@ git clone https://github.com/OmniOneID/did-orchestrator-server.git
 
 ---
 
-## 3. download.sh 실행
-OpenDID Orchestrator는 개별 서버 엔티티들을 구동 및 관리하는 역할을 하므로, 각각의 개별 서버 엔티티 리소스에 대한 다운로드가 필요합니다.<br>
-아래 명령어를 터미널에 입력하여 download.sh를 버전 정보와 함께 실행하여 개별 서버 엔티티들을 다운로드하세요.
+## 3. 서버 JAR 다운로드
+
+아래 명령으로 Proxy를 포함한 서버 9개의 실행 JAR을 각 저장소의 `V3.0.0` 릴리스에서 내려받습니다. Bash로 실행하고 버전 번호 앞에 `V`를 붙이지 마세요.
 
 ```bash
-cd did-orchestrator-server/source/did-orchestrator-server/
-sh download.sh 2.0.0
+cd did-orchestrator-server/source/did-orchestrator-server
+bash download.sh 3.0.0
 ```
+
+JAR은 `jars/` 아래의 서버별 디렉터리에 저장됩니다. 릴리스가 아직 게시되지 않았다면 해당 서버의 3.0.0 소스에서 `./gradlew bootJar`를 실행하고, `configs/application.yml`에 지정된 파일명으로 같은 위치에 복사하세요. 예를 들어 Proxy의 경로는 `jars/Proxy/did-proxy-server-3.0.0.jar`입니다.
+
+Proxy의 기본 포트는 `8097`이고 Issuer 주소는 `http://localhost:8091`입니다. Issuer의 주소나 포트를 변경한 경우 `jars/Proxy/application.yml`의 `issuer.url`도 변경하세요.
 
 ---
 
@@ -51,36 +55,23 @@ sh download.sh 2.0.0
 ## 4.1. 콘솔 명령어로 구동하기
 콘솔 명령어를 사용하여 Open DID 서버를 구동할 수 있습니다. 아래 절차는 Gradle을 이용해 프로젝트를 빌드하고, 생성된 JAR 파일을 사용하여 서버를 구동하는 과정입니다.
 
-### 4.1.1. Gradle 빌드 명령어
-- gradlew를 사용하여 소스를 빌드합니다.
-  ```shell
-    # 복제한 리포지토리로의 소스폴더로 이동
-    cd source/did-orchestrator-server
+### 4.1.1. Gradle 빌드
 
-    # Gradle Wrapper 실행 권한을 부여
-    chmod 755 ./gradlew
-
-    # 프로젝트를 클린 빌드 (이전 빌드 파일을 삭제하고 새로 빌드)
-    ./gradlew clean build
-  ```
-
-- 빌드된 폴더로 이동하여 JAR 파일이 생성된 것을 확인합니다.
-    ```shell
-      cd build/libs
-      ls
-    ```
-- 이 명령어는 `did-orchestrator-server-2.0.0.jar` 파일을 생성합니다.
-
-
-### 4.1.2. 서버 구동
-빌드된 JAR 파일을 사용하여 서버를 구동합니다:
+3절에서 이동한 `source/did-orchestrator-server` 디렉터리에서 실행하세요.
 
 ```bash
-cp did-orchestrator-server-2.0.0.jar ../../
-cd ../../
-sudo java -jar did-orchestrator-server-2.0.0.jar
+./gradlew clean build
 ```
-- Linux에서 실행 시 java를 `sudo`로 실행하거나 혹은 `root`로 반드시 실행이 필요합니다.
+
+### 4.1.2. 서버 구동
+
+설정과 스크립트를 찾을 수 있도록 같은 디렉터리에서 실행하세요. 파일명에 `-plain`이 없는 실행 JAR을 사용합니다.
+
+```bash
+java -jar build/libs/did-orchestrator-server-3.0.0.jar
+```
+
+Docker를 사용할 권한이 있는 계정으로 실행하세요.
 
 ## 4.2. IntelliJ IDEA로 구동하기 (Gradle 지원)
 IntelliJ IDEA는 Java 개발에 널리 사용되는 통합 개발 환경(IDE)입니다. Open DID의 서버는 Gradle을 사용하여 빌드되므로, IntelliJ IDEA에서 쉽게 프로젝트를 설정하고 서버를 실행할 수 있습니다.

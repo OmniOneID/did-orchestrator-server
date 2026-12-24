@@ -2,7 +2,7 @@
 
 if [[ $# -ne 1 ]]; then
     echo "Usage: $0 <version>"
-    echo "Example: $0 2.0.0"
+    echo "Example: bash $0 3.0.0"
     exit 1
 fi
 
@@ -32,6 +32,13 @@ GITHUB_REPOS=(
     "OmniOneID/did-wallet-server"
     "OmniOneID/did-ledger-service-server"
 )
+
+MAJOR_VERSION="${API_VERSION%%.*}"
+if [[ "$MAJOR_VERSION" =~ ^[0-9]+$ ]] && (( MAJOR_VERSION >= 3 )); then
+    JAR_NAMES+=("did-proxy-server-${API_VERSION}.jar")
+    JAR_PATHS+=("jars/Proxy")
+    GITHUB_REPOS+=("OmniOneID/did-proxy-server")
+fi
 
 fail_flag=0
 

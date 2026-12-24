@@ -286,7 +286,9 @@ public class OrchestratorController {
         } catch (OpenDidException e) {
             OrchestratorResponseDto errorResponse = new OrchestratorResponseDto();
             errorResponse.setStatus("ERROR");
-            return ResponseEntity.status(500).body(errorResponse);
+            errorResponse.setMessage(e.getMessage());
+            int httpStatus = e.getErrorCode() == null ? 500 : e.getErrorCode().getHttpStatus();
+            return ResponseEntity.status(httpStatus).body(errorResponse);
         }
     }
 
@@ -303,7 +305,9 @@ public class OrchestratorController {
         } catch (OpenDidException e) {
             OrchestratorResponseDto errorResponse = new OrchestratorResponseDto();
             errorResponse.setStatus("ERROR");
-            return ResponseEntity.status(500).body(errorResponse);
+            errorResponse.setMessage(e.getMessage());
+            int httpStatus = e.getErrorCode() == null ? 500 : e.getErrorCode().getHttpStatus();
+            return ResponseEntity.status(httpStatus).body(errorResponse);
         }
     }
 
@@ -315,7 +319,9 @@ public class OrchestratorController {
         } catch (OpenDidException e) {
             OrchestratorResponseDto errorResponse = new OrchestratorResponseDto();
             errorResponse.setStatus("ERROR");
-            return ResponseEntity.status(500).body(errorResponse);
+            errorResponse.setMessage(e.getMessage());
+            int httpStatus = e.getErrorCode() == null ? 500 : e.getErrorCode().getHttpStatus();
+            return ResponseEntity.status(httpStatus).body(errorResponse);
         }
     }
 
@@ -343,14 +349,17 @@ public class OrchestratorController {
     }
 
     @GetMapping("/entities")
+    @ResponseBody
     public Map<String, Object> getEntities() {
         Map<String, Object> response = new HashMap<>();
-        response.put("serviceNames", servicesProperties.getServer().values().stream()
-                .map(ServicesProperties.ServiceDetail::getName)
+        response.put("serviceNames", servicesProperties.getServer().entrySet().stream()
+                .filter(entry -> !"proxy".equals(entry.getKey()))
+                .map(entry -> entry.getValue().getName())
                 .collect(Collectors.toList()));
 
-        response.put("servicePorts", servicesProperties.getServer().values().stream()
-                .map(ServicesProperties.ServiceDetail::getPort)
+        response.put("servicePorts", servicesProperties.getServer().entrySet().stream()
+                .filter(entry -> !"proxy".equals(entry.getKey()))
+                .map(entry -> entry.getValue().getPort())
                 .collect(Collectors.toList()));
 
         return response;

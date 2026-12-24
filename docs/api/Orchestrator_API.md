@@ -2,12 +2,13 @@
 
 - Subject: Orchestrator API Document
 - Writer: Sangjun Kim
-- Date: 2025-05-27
-- Version: v2.0.0
+- Date: 2026-12-11
+- Version: v3.0.0
 
 | Version          | Date       | History                           |
 | ---------------- | ---------- | ----------------------------------|
 | v2.0.0           | 2025-05-27 | Initial                           |
+| v3.0.0           | 2026-12-11 | Updated server JAR names to 3.0.0 and added the Proxy server to the configuration examples |
 
 ## Table of Contents
 
@@ -582,7 +583,7 @@ curl -X GET "http://${Host}:9001/configs"
       "gasPrice": 0
     },
     "ledgerService": {
-      "file": "did-ledger-service-server-2.0.0.jar",
+      "file": "did-ledger-service-server-3.0.0.jar",
       "jarPath": "/jars",
       "port": "8098"
     }
@@ -603,37 +604,42 @@ curl -X GET "http://${Host}:9001/configs"
     "logPath": "/logs",
     "server": {
       "tas": {
-        "file": "did-ta-server-2.0.0.jar",
+        "file": "did-ta-server-3.0.0.jar",
         "name": "TA",
         "port": 8090
       },
       "issuer": {
-        "file": "did-issuer-server-2.0.0.jar",
+        "file": "did-issuer-server-3.0.0.jar",
         "name": "Issuer",
         "port": 8091
       },
       "verifier": {
-        "file": "did-verifier-server-2.0.0.jar",
+        "file": "did-verifier-server-3.0.0.jar",
         "name": "Verifier",
         "port": 8092
       },
       "api": {
-        "file": "did-api-server-2.0.0.jar",
+        "file": "did-api-server-3.0.0.jar",
         "name": "API",
         "port": 8093
       },
       "cas": {
-        "file": "did-ca-server-2.0.0.jar",
+        "file": "did-ca-server-3.0.0.jar",
         "name": "CA",
         "port": 8094
       },
       "wallet": {
-        "file": "did-wallet-server-2.0.0.jar",
+        "file": "did-wallet-server-3.0.0.jar",
         "name": "Wallet",
         "port": 8095
       },
+      "proxy": {
+        "file": "did-proxy-server-3.0.0.jar",
+        "name": "Proxy",
+        "port": 8097
+      },
       "demo": {
-        "file": "did-demo-server-2.0.0.jar",
+        "file": "did-demo-server-3.0.0.jar",
         "name": "Demo",
         "port": 8099
       }
@@ -667,7 +673,7 @@ curl -X POST "http://${Host}:9001/configs" \
       "gasPrice": 0
     },
     "ledgerService": {
-      "file": "did-ledger-service-server-2.0.0.jar",
+      "file": "did-ledger-service-server-3.0.0.jar",
       "jarPath": "/jars",
       "port": "8098"
     }
@@ -688,37 +694,42 @@ curl -X POST "http://${Host}:9001/configs" \
     "logPath": "/logs",
     "server": {
       "tas": {
-        "file": "did-ta-server-2.0.0.jar",
+        "file": "did-ta-server-3.0.0.jar",
         "name": "TA",
         "port": 8090
       },
       "issuer": {
-        "file": "did-issuer-server-2.0.0.jar",
+        "file": "did-issuer-server-3.0.0.jar",
         "name": "Issuer",
         "port": 8091
       },
       "verifier": {
-        "file": "did-verifier-server-2.0.0.jar",
+        "file": "did-verifier-server-3.0.0.jar",
         "name": "Verifier",
         "port": 8092
       },
       "api": {
-        "file": "did-api-server-2.0.0.jar",
+        "file": "did-api-server-3.0.0.jar",
         "name": "API",
         "port": 8093
       },
       "cas": {
-        "file": "did-ca-server-2.0.0.jar",
+        "file": "did-ca-server-3.0.0.jar",
         "name": "CA",
         "port": 8094
       },
       "wallet": {
-        "file": "did-wallet-server-2.0.0.jar",
+        "file": "did-wallet-server-3.0.0.jar",
         "name": "Wallet",
         "port": 8095
       },
+      "proxy": {
+        "file": "did-proxy-server-3.0.0.jar",
+        "name": "Proxy",
+        "port": 8097
+      },
       "demo": {
-        "file": "did-demo-server-2.0.0.jar",
+        "file": "did-demo-server-3.0.0.jar",
         "name": "Demo",
         "port": 8099
       }

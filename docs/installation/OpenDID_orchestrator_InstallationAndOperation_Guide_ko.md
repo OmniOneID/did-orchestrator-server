@@ -35,7 +35,7 @@ OpenDID Orchestrator는 개별 서버 엔티티들을 구동 및 관리하는 �
 
 ```bash
 cd did-orchestrator-server/source/did-orchestrator-server/
-sh download.sh 2.0.0
+sh download.sh 3.0.0
 ```
 
 ---
@@ -69,16 +69,16 @@ sh download.sh 2.0.0
       cd build/libs
       ls
     ```
-- 이 명령어는 `did-orchestrator-server-2.0.0.jar` 파일을 생성합니다.
+- 이 명령어는 `did-orchestrator-server-3.0.0.jar` 파일을 생성합니다.
 
 
 ### 4.1.2. 서버 구동
 빌드된 JAR 파일을 사용하여 서버를 구동합니다:
 
 ```bash
-cp did-orchestrator-server-2.0.0.jar ../../
+cp did-orchestrator-server-3.0.0.jar ../../
 cd ../../
-sudo java -jar did-orchestrator-server-2.0.0.jar
+sudo java -jar did-orchestrator-server-3.0.0.jar
 ```
 - Linux에서 실행 시 java를 `sudo`로 실행하거나 혹은 `root`로 반드시 실행이 필요합니다.
 

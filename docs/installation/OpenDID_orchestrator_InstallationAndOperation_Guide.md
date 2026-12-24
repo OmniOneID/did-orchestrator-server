@@ -39,7 +39,7 @@ Enter the following command in the terminal to run `download.sh` with the versio
 
 ```bash
 cd did-orchestrator-server/source/did-orchestrator-server/
-sh download.sh 2.0.0
+sh download.sh 3.0.0
 ```
 
 ---
@@ -72,16 +72,16 @@ Use the following steps to build the project with Gradle and run the server with
   ls
   ```
 
-- This will generate the `did-orchestrator-server-2.0.0.jar` file.
+- This will generate the `did-orchestrator-server-3.0.0.jar` file.
 
 #### 4.1.2. Running the Server
 
 Use the following commands to run the server:
 
 ```bash
-cp did-orchestrator-server-2.0.0.jar ../../
+cp did-orchestrator-server-3.0.0.jar ../../
 cd ../../
-sudo java -jar did-orchestrator-server-2.0.0.jar
+sudo java -jar did-orchestrator-server-3.0.0.jar
 ```
 
 - On Linux, make sure to run as `sudo` or as `root`.

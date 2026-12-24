@@ -154,4 +154,4 @@ echo "- TAS: $TA_BLOCKCHAIN_PATH"
 echo "- Issuer: $ISSUER_BLOCKCHAIN_PATH"
 
 # Run easy-adoption injector
-sh easy-adoption-injector.sh $SERVER_IP
+bash easy-adoption-injector.sh "$SERVER_IP"

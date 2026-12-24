@@ -441,21 +441,16 @@ public class OrchestratorServiceImpl implements OrchestratorService{
     }
     /**
      * Starts Ledger Service if it is not already running.
-     * This method executes the `start.sh` script for Ledger Service, waits for startup logs, and checks the health of the Ledger Service.
+     * Runs the Ledger Service startup script and checks its health endpoint.
      *
-     * @return the status of the Ledger Service (UP or ERROR)
+     * @return the status of the Ledger Service (UP or DOWN)
      */
 
     @Override
     public OrchestratorResponseDto requestStartupLedgerService() {
         log.info("requestStartupLedgerService");
         OrchestratorResponseDto response = new OrchestratorResponseDto();
-        response.setStatus("Unknown error");
-        // db 구동 확인
-        if(doesLssDatabaseExist()){
-            log.info("'lss' database exists and is accessible.");
-
-        } else {
+        if (!doesLssDatabaseExist()) {
             log.warn("'lss' database does not exist or is not accessible.");
             response.setStatus("DOWN");
             return response;
@@ -464,15 +459,13 @@ public class OrchestratorServiceImpl implements OrchestratorService{
         String port = String.valueOf(blockChainProperties.getLedgerService().getPort());
 
         try {
-
-
             String jarFolder = System.getProperty("user.dir") + blockChainProperties.getLedgerService().getJarPath() + "/" + lssFolder;
             String jarFilePath = jarFolder + "/" + blockChainProperties.getLedgerService().getFile();
             File jarFile = new File(jarFilePath);
             File scriptFile = new File(System.getProperty("user.dir") + "/shells/LSS/start.sh");
 
             List<String> command = new ArrayList<>();
-            command.add("sh");
+            command.add("bash");
             command.add(scriptFile.getAbsolutePath());
             command.add(jarFile.getAbsolutePath());
             command.add(port);
@@ -485,20 +478,12 @@ public class OrchestratorServiceImpl implements OrchestratorService{
             builder.directory(new File(System.getProperty("user.dir") + blockChainProperties.getLedgerService().getJarPath()));
             builder.redirectOutput(ProcessBuilder.Redirect.INHERIT);
             builder.redirectError(ProcessBuilder.Redirect.INHERIT);
-            Process process = builder.start();
-            log.debug("Server on port " + port + " started with nohup! Waiting for health check...");
-
-            int retries = 5;
-            while (retries-- > 0) {
-                Thread.sleep(1000);
-                if (isServerRunning(port)) {
-                    log.debug("Server on port " + port + " is running!");
-                    response.setStatus("UP");
-                }
-            }
-            log.error("Server on port " + port + " failed to start.");
-            response.setStatus("DOWN");
-        } catch (IOException | InterruptedException e) {
+            builder.start();
+            response.setStatus(waitForServerStartup(port));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new OpenDidException(ErrorCode.UNKNOWN_SERVER_ERROR);
+        } catch (IOException e) {
             throw new OpenDidException(ErrorCode.UNKNOWN_SERVER_ERROR);
         }
         return response;
@@ -1286,7 +1271,7 @@ public class OrchestratorServiceImpl implements OrchestratorService{
         }
 
         List<String> command = new ArrayList<>();
-        command.add("sh");
+        command.add("bash");
         command.add(scriptFile.getAbsolutePath());
         command.add(jarFile.getAbsolutePath());
         command.add(port);
@@ -1299,9 +1284,12 @@ public class OrchestratorServiceImpl implements OrchestratorService{
         builder.directory(new File(JARS_DIR));
         builder.redirectOutput(ProcessBuilder.Redirect.INHERIT);
         builder.redirectError(ProcessBuilder.Redirect.INHERIT);
-        Process process = builder.start();
-        log.debug("Server on port " + port + " started with nohup! Waiting for health check...");
+        builder.start();
+        return waitForServerStartup(port);
+    }
 
+    private String waitForServerStartup(String port) throws InterruptedException {
+        log.debug("Waiting for a health check on port {}", port);
         int retries = 5;
         while (retries-- > 0) {
             Thread.sleep(1000);

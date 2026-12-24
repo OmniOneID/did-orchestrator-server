@@ -13,8 +13,11 @@
 - The admin console lists the servers in the configuration and calls them services. API and Proxy have no wallet or DID document generation
 - The admin console is built with react-router 7.18.7 and vite 8.4.4
 - Updated the API document and installation guides to the 3.0.0 JAR names and the Proxy server
+- The `V3.0.0` release includes `did-orchestrator-server-3.0.0.jar`, its SHA-256 checksum and the full commit list.
 
 ### 🐛 Bug Fixes
+- Fixed Ledger Service startup reporting when the health check succeeds.
+- Fixed Besu configuration generation on systems where `sh` uses Dash.
 - Stop Ledger Service stops the Ledger Service process started from the configured JAR and port
 - Wallet and key generation use each server's wallet folder and report the cause of failures
 - Passwords are no longer written to the logs

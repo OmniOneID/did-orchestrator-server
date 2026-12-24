@@ -10,7 +10,7 @@ To install and run OpenDID Orchestrator, make sure the following requirements ar
 
 - **MacOS or Linux**
 - **Java 21**
-- **Gradle 7.0 or higher**
+- **Gradle Wrapper included in the project**
 - **Node.js 22.12.0**
 - **Git installed**
 - **Bash support**
@@ -32,15 +32,18 @@ git clone https://github.com/OmniOneID/did-orchestrator-server.git
 
 ---
 
-## 3. Run download.sh
+## 3. Download the server JARs
 
-OpenDID Orchestrator manages and runs individual server entities. You need to download the resources for these servers.  
-Enter the following command in the terminal to run `download.sh` with the version information and download the server entities:
+Download the executable JARs for all nine servers, including Proxy, from each repository's `V3.0.0` release. Run the script with Bash and pass the version number without the `V` prefix.
 
 ```bash
-cd did-orchestrator-server/source/did-orchestrator-server/
-sh download.sh 3.0.0
+cd did-orchestrator-server/source/did-orchestrator-server
+bash download.sh 3.0.0
 ```
+
+The script stores each JAR in its server directory under `jars/`. If a release is pending, run `./gradlew bootJar` in that server's 3.0.0 project and copy the JAR to the same location using the filename in `configs/application.yml`. For example, the Proxy JAR belongs at `jars/Proxy/did-proxy-server-3.0.0.jar`.
+
+Proxy listens on port `8097` and connects to the Issuer at `http://localhost:8091` by default. If you change the Issuer address or port, update `issuer.url` in `jars/Proxy/application.yml`.
 
 ---
 
@@ -55,36 +58,23 @@ The project source is located under the `source` directory. There are two main w
 
 Use the following steps to build the project with Gradle and run the server with the generated JAR file.
 
-#### 4.1.1. Gradle Build Commands
+#### 4.1.1. Build with Gradle
 
-- Move to the source folder of the cloned repository and give execution permission to `gradlew`:
-
-  ```shell
-  cd source/did-orchestrator-server
-  chmod 755 ./gradlew
-  ./gradlew clean build
-  ```
-
-- Move to the build folder and confirm the JAR file is generated:
-
-  ```shell
-  cd build/libs
-  ls
-  ```
-
-- This will generate the `did-orchestrator-server-3.0.0.jar` file.
-
-#### 4.1.2. Running the Server
-
-Use the following commands to run the server:
+Run the following command in `source/did-orchestrator-server`, the directory you entered in section 3.
 
 ```bash
-cp did-orchestrator-server-3.0.0.jar ../../
-cd ../../
-sudo java -jar did-orchestrator-server-3.0.0.jar
+./gradlew clean build
 ```
 
-- On Linux, make sure to run as `sudo` or as `root`.
+#### 4.1.2. Run the Server
+
+Start the executable JAR from the same directory so the Orchestrator can locate its configuration and scripts. Use the JAR without the `-plain` suffix.
+
+```bash
+java -jar build/libs/did-orchestrator-server-3.0.0.jar
+```
+
+Run the server with an account that can access Docker.
 
 ---
 

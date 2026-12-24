@@ -53,7 +53,6 @@ jobs:
         id: get_commit_messages
         run: |
           commits=$(git log ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} --pretty=format:"* %s")
-          echo "$commits" > commit_messages.txt
           {
             echo "commits<<EOF"
             echo "$commits"
@@ -62,8 +61,11 @@ jobs:
 
       - name: Find JAR file
         id: find_jar
+        env:
+          VERSION: ${{ steps.set_release_title.outputs.version }}
         run: |
-          jar_path=$(find ./build/libs -name "*.jar" | head -n 1)
+          jar_path="build/libs/did-orchestrator-server-$VERSION.jar"
+          test -s "$jar_path"
           echo "JAR path found: $jar_path"
           echo "jar_path=$jar_path" >> "$GITHUB_OUTPUT"
 

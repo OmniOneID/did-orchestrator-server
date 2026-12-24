@@ -2,7 +2,7 @@
 
 if [[ $# -ne 1 ]]; then
     echo "Usage: $0 <version>"
-    echo "Example: $0 2.0.0"
+    echo "Example: bash $0 3.0.0"
     exit 1
 fi
 

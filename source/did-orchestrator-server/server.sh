@@ -4,7 +4,6 @@ set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$APP_DIR/../.." && pwd)"
-BRANCH="release/QA-v3.0.0"
 JAR="$APP_DIR/build/libs/did-orchestrator-server-3.0.0.jar"
 LOG_DIR="$APP_DIR/logs"
 LOG_FILE="$LOG_DIR/orchestrator.log"
@@ -137,11 +136,11 @@ status_server() {
 pull_source() {
     local current_branch
     current_branch="$(git -C "$REPO_DIR" branch --show-current)"
-    if [[ "$current_branch" != "$BRANCH" ]]; then
-        echo "Current branch is '$current_branch'; switch to '$BRANCH' first." >&2
+    if [[ "$current_branch" != main && "$current_branch" != develop && "$current_branch" != release/QA-* ]]; then
+        echo "Switch to main, develop or a release/QA-* branch before pulling." >&2
         return 1
     fi
-    git -C "$REPO_DIR" pull --ff-only origin "$BRANCH"
+    git -C "$REPO_DIR" pull --ff-only origin "$current_branch"
     echo "Source updated. Run './server.sh stop' and './server.sh start' to apply it."
 }
 
